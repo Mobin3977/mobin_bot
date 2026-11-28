@@ -401,7 +401,7 @@
     </div>
 
     <div class="ton-charge-box">
-        <input type="number" id="charge-ton-amount" class="input-box" style="margin:0; width:125px; padding:8px; font-size:12px;" value="1" min="0.1" max="10000" step="0.1" placeholder="0.1 - 10000">
+        <input type="number" id="charge-ton-amount" class="input-box" style="margin:0; width:135px; padding:8px; font-size:12px;" value="" min="0.1" max="10000" step="any" placeholder="مقدار TON">
         <button type="button" class="btn-charge" style="flex:1;" id="btn-dep-ton" onclick="chargeTON()">💎 شارژ TON</button>
     </div>
 
@@ -522,6 +522,7 @@
             depTon: '💎 شارژ TON',
             depStars: '⭐️ شارژ کردن استارز',
             depGift: '🎁 ارسال ان اف تی',
+            tonPlaceholder: 'مقدار TON',
             tCrash: '🚀 انفجار',
             tWheel: '🎡 گردونه',
             tInv: '🎒 انبار NFT',
@@ -541,7 +542,7 @@
             refDesc: 'با ورود هر دوست یا دریافت هدیه اولیه، جایزه <b>15 استارز ⭐️</b> فعال می‌شود!',
             copyBtn: '📋 کپی لینک دعوت',
             copied: '✅ لینک کپی شد!',
-            invalidAmount: 'مقدار شارژ TON باید بین 0.1 تا 10000 باشد.',
+            invalidAmount: 'لطفاً مقدار TON مورد نظرت را وارد کن (بین 0.1 تا 10000).',
             needWallet: 'ابتدا کیف پول TON خود را متصل کنید.',
             txConfirmed: (amt) => `✅ واریز ${amt} TON تایید شد و به موجودی شما اضافه گردید!`,
             txCancelled: '❌ تراکنش لغو یا رد شد؛ موجودی TON تغییر نکرد.'
@@ -555,6 +556,7 @@
             depTon: '💎 Deposit TON',
             depStars: '⭐️ Top Up Stars',
             depGift: '🎁 Send NFT',
+            tonPlaceholder: 'TON amount',
             tCrash: '🚀 Crash',
             tWheel: '🎡 Wheel',
             tInv: '🎒 NFT Vault',
@@ -574,7 +576,7 @@
             refDesc: 'Get a <b>15 Stars ⭐️</b> reward for first-time / referral bonus!',
             copyBtn: '📋 Copy Invite Link',
             copied: '✅ Link copied!',
-            invalidAmount: 'TON deposit amount must be between 0.1 and 10000.',
+            invalidAmount: 'Please enter the TON amount you want to deposit (0.1 to 10000).',
             needWallet: 'Please connect your TON wallet first.',
             txConfirmed: (amt) => `✅ ${amt} TON deposit confirmed! Your balance has been updated.`,
             txCancelled: '❌ Transaction cancelled or failed; TON balance was not changed.'
@@ -588,6 +590,7 @@
             depTon: '💎 Депозит TON',
             depStars: '⭐️ Пополнить Stars',
             depGift: '🎁 Отправить NFT',
+            tonPlaceholder: 'Сумма TON',
             tCrash: '🚀 Краш',
             tWheel: '🎡 Колесо',
             tInv: '🎒 Инвентарь',
@@ -607,7 +610,7 @@
             refDesc: 'Награда <b>15 Stars ⭐️</b> активирована для пользователей!',
             copyBtn: '📋 Копировать ссылку',
             copied: '✅ Ссылка скопирована!',
-            invalidAmount: 'Сумма пополнения TON должна быть от 0.1 до 10000.',
+            invalidAmount: 'Введите сумму TON для пополнения (от 0.1 до 10000).',
             needWallet: 'Сначала подключите кошелёк TON.',
             txConfirmed: (amt) => `✅ Перевод ${amt} TON подтверждён! Баланс зачислен.`,
             txCancelled: '❌ Транзакция отменена; баланс TON не изменён.'
@@ -643,6 +646,7 @@
         document.getElementById('lbl-ton').innerText = t.ton;
         document.getElementById('lbl-stars').innerText = t.stars;
         document.getElementById('lbl-nft').innerText = t.nft;
+        document.getElementById('charge-ton-amount').placeholder = t.tonPlaceholder;
         document.getElementById('btn-dep-ton').innerText = t.depTon;
         document.getElementById('btn-dep-stars').innerText = t.depStars;
         document.getElementById('btn-dep-gift').innerText = t.depGift;
@@ -719,7 +723,8 @@
     async function chargeTON() {
         const t = i18n[currentLang];
         const amtInput = document.getElementById('charge-ton-amount');
-        const amount = amtInput ? parseFloat(amtInput.value) : NaN;
+        const raw = amtInput ? amtInput.value.trim() : '';
+        const amount = raw === '' ? NaN : parseFloat(raw);
 
         if (isNaN(amount) || amount < MIN_TON_DEPOSIT || amount > MAX_TON_DEPOSIT) {
             return notify(t.invalidAmount);
