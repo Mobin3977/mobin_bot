@@ -102,11 +102,6 @@
         }
         .stat-label { font-size: 10px; color: #94a3b8; display: block; }
         .stat-val { font-size: 13px; font-weight: 900; color: var(--gold); }
-        .ton-charge-box {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
         .charge-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -126,6 +121,52 @@
             background: linear-gradient(135deg, rgba(250,204,21,0.22), rgba(168,85,247,0.16));
             border-color: var(--gold);
             color: #fff;
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 340px;
+            background: linear-gradient(180deg, #17161f 0%, #0b0b10 100%);
+            border: 1px solid var(--gold);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.9);
+            text-align: center;
+        }
+        .modal-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+        .modal-desc {
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+        .modal-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-cancel {
+            border: 1px solid #334155;
+            background: #12121a;
+            color: #cbd5e1;
+            border-radius: 11px;
+            padding: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
         }
         .tabs {
             display: grid;
@@ -400,13 +441,9 @@
         </div>
     </div>
 
-    <div class="ton-charge-box">
-        <input type="number" id="charge-ton-amount" class="input-box" style="margin:0; width:135px; padding:8px; font-size:12px;" value="" min="0.1" max="10000" step="any" placeholder="مقدار TON">
-        <button type="button" class="btn-charge" style="flex:1;" id="btn-dep-ton" onclick="chargeTON()">💎 شارژ TON</button>
-    </div>
-
     <div class="charge-row">
-        <button type="button" class="btn-charge stars-highlight" style="grid-column: span 2;" id="btn-dep-stars" onclick="chargeStars()">⭐️ شارژ کردن استارز</button>
+        <button type="button" class="btn-charge" id="btn-dep-ton" onclick="openTonChargeModal()">💎 شارژ TON</button>
+        <button type="button" class="btn-charge stars-highlight" id="btn-dep-stars" onclick="chargeStars()">⭐️ شارژ کردن استارز</button>
         <button type="button" class="btn-charge" id="btn-dep-gift" onclick="chargeGift()">🎁 ارسال ان اف تی</button>
     </div>
 
@@ -444,7 +481,7 @@
             <input type="number" id="bet-stars-val" class="input-box" value="50" min="50" step="10">
         </div>
         <div id="inp-wrap-ton" class="hidden">
-            <input type="number" id="bet-ton-val" class="input-box" value="1.0" min="0.1" step="0.5">
+            <input type="number" id="bet-ton-val" class="input-box" value="1.0" min="0.5" step="0.5">
         </div>
         <div id="inp-wrap-nft" class="hidden">
             <select id="bet-nft-sel" class="input-box"></select>
@@ -487,9 +524,22 @@
     </div>
 </div>
 
+<!-- پنجره وارد کردن مقدار TON هنگام زدن دکمه شارژ TON -->
+<div id="ton-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+        <div class="modal-title" id="modal-ton-title">💎 شارژ TON</div>
+        <div class="modal-desc" id="modal-ton-desc">تعداد TON مورد نظرت را بنویس (از 0.5 تا 10000 TON):</div>
+        <input type="number" id="modal-ton-input" class="input-box" value="" min="0.5" max="10000" step="any" placeholder="مثلاً 2.5">
+        <div class="modal-btns">
+            <button type="button" class="btn-cancel" id="modal-ton-cancel" onclick="closeTonChargeModal()">انصراف</button>
+            <button type="button" class="btn-main" style="padding:9px; font-size:12px;" id="modal-ton-confirm" onclick="confirmChargeTON()">تایید و ارسال</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const OWNER_TON_ADDRESS = "UQB8KbuFTEvPrcxiBP_G4qkNHNguS4i-qdKCE0WH1MWjQIP5";
-    const MIN_TON_DEPOSIT = 0.1;
+    const MIN_TON_DEPOSIT = 0.5;
     const MAX_TON_DEPOSIT = 10000;
 
     const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
@@ -522,7 +572,11 @@
             depTon: '💎 شارژ TON',
             depStars: '⭐️ شارژ کردن استارز',
             depGift: '🎁 ارسال ان اف تی',
-            tonPlaceholder: 'مقدار TON',
+            modalTonTitle: '💎 شارژ TON',
+            modalTonDesc: 'تعداد TON مورد نظرت را بنویس (از 0.5 تا 10000 TON):',
+            modalTonPlaceholder: 'مثلاً 2.5',
+            modalCancel: 'انصراف',
+            modalConfirm: 'تایید و ارسال',
             tCrash: '🚀 انفجار',
             tWheel: '🎡 گردونه',
             tInv: '🎒 انبار NFT',
@@ -542,7 +596,7 @@
             refDesc: 'با ورود هر دوست یا دریافت هدیه اولیه، جایزه <b>15 استارز ⭐️</b> فعال می‌شود!',
             copyBtn: '📋 کپی لینک دعوت',
             copied: '✅ لینک کپی شد!',
-            invalidAmount: 'لطفاً مقدار TON مورد نظرت را وارد کن (بین 0.1 تا 10000).',
+            invalidAmount: 'لطفاً مقدار TON مورد نظرت را بین 0.5 تا 10000 بنویس.',
             needWallet: 'ابتدا کیف پول TON خود را متصل کنید.',
             txConfirmed: (amt) => `✅ واریز ${amt} TON تایید شد و به موجودی شما اضافه گردید!`,
             txCancelled: '❌ تراکنش لغو یا رد شد؛ موجودی TON تغییر نکرد.'
@@ -556,7 +610,11 @@
             depTon: '💎 Deposit TON',
             depStars: '⭐️ Top Up Stars',
             depGift: '🎁 Send NFT',
-            tonPlaceholder: 'TON amount',
+            modalTonTitle: '💎 Deposit TON',
+            modalTonDesc: 'Enter the TON amount you want (0.5 to 10000 TON):',
+            modalTonPlaceholder: 'e.g. 2.5',
+            modalCancel: 'Cancel',
+            modalConfirm: 'Confirm & Send',
             tCrash: '🚀 Crash',
             tWheel: '🎡 Wheel',
             tInv: '🎒 NFT Vault',
@@ -576,7 +634,7 @@
             refDesc: 'Get a <b>15 Stars ⭐️</b> reward for first-time / referral bonus!',
             copyBtn: '📋 Copy Invite Link',
             copied: '✅ Link copied!',
-            invalidAmount: 'Please enter the TON amount you want to deposit (0.1 to 10000).',
+            invalidAmount: 'Please enter a TON amount between 0.5 and 10000.',
             needWallet: 'Please connect your TON wallet first.',
             txConfirmed: (amt) => `✅ ${amt} TON deposit confirmed! Your balance has been updated.`,
             txCancelled: '❌ Transaction cancelled or failed; TON balance was not changed.'
@@ -590,7 +648,11 @@
             depTon: '💎 Депозит TON',
             depStars: '⭐️ Пополнить Stars',
             depGift: '🎁 Отправить NFT',
-            tonPlaceholder: 'Сумма TON',
+            modalTonTitle: '💎 Депозит TON',
+            modalTonDesc: 'Введите нужную сумму TON (от 0.5 до 10000 TON):',
+            modalTonPlaceholder: 'например 2.5',
+            modalCancel: 'Отмена',
+            modalConfirm: 'Подтвердить',
             tCrash: '🚀 Краш',
             tWheel: '🎡 Колесо',
             tInv: '🎒 Инвентарь',
@@ -610,7 +672,7 @@
             refDesc: 'Награда <b>15 Stars ⭐️</b> активирована для пользователей!',
             copyBtn: '📋 Копировать ссылку',
             copied: '✅ Ссылка скопирована!',
-            invalidAmount: 'Введите сумму TON для пополнения (от 0.1 до 10000).',
+            invalidAmount: 'Введите сумму TON от 0.5 до 10000.',
             needWallet: 'Сначала подключите кошелёк TON.',
             txConfirmed: (amt) => `✅ Перевод ${amt} TON подтверждён! Баланс зачислен.`,
             txCancelled: '❌ Транзакция отменена; баланс TON не изменён.'
@@ -646,10 +708,14 @@
         document.getElementById('lbl-ton').innerText = t.ton;
         document.getElementById('lbl-stars').innerText = t.stars;
         document.getElementById('lbl-nft').innerText = t.nft;
-        document.getElementById('charge-ton-amount').placeholder = t.tonPlaceholder;
         document.getElementById('btn-dep-ton').innerText = t.depTon;
         document.getElementById('btn-dep-stars').innerText = t.depStars;
         document.getElementById('btn-dep-gift').innerText = t.depGift;
+        document.getElementById('modal-ton-title').innerText = t.modalTonTitle;
+        document.getElementById('modal-ton-desc').innerText = t.modalTonDesc;
+        document.getElementById('modal-ton-input').placeholder = t.modalTonPlaceholder;
+        document.getElementById('modal-ton-cancel').innerText = t.modalCancel;
+        document.getElementById('modal-ton-confirm').innerText = t.modalConfirm;
         document.getElementById('tab-btn-crash').innerText = t.tCrash;
         document.getElementById('tab-btn-wheel').innerText = t.tWheel;
         document.getElementById('tab-btn-inv').innerText = t.tInv;
@@ -720,24 +786,38 @@
         notify(i18n[currentLang].copied);
     }
 
-    async function chargeTON() {
+    function openTonChargeModal() {
         const t = i18n[currentLang];
-        const amtInput = document.getElementById('charge-ton-amount');
-        const raw = amtInput ? amtInput.value.trim() : '';
+        if (!tonConnectUI) {
+            return notify(t.needWallet);
+        }
+        const inp = document.getElementById('modal-ton-input');
+        inp.value = '';
+        document.getElementById('ton-modal').classList.remove('hidden');
+        setTimeout(() => inp.focus(), 50);
+    }
+
+    function closeTonChargeModal() {
+        document.getElementById('ton-modal').classList.add('hidden');
+    }
+
+    async function confirmChargeTON() {
+        const t = i18n[currentLang];
+        const inp = document.getElementById('modal-ton-input');
+        const raw = inp ? inp.value.trim() : '';
         const amount = raw === '' ? NaN : parseFloat(raw);
 
         if (isNaN(amount) || amount < MIN_TON_DEPOSIT || amount > MAX_TON_DEPOSIT) {
             return notify(t.invalidAmount);
         }
 
-        if (!tonConnectUI) {
-            return notify(t.needWallet);
-        }
         if (!tonConnectUI.connected) {
+            closeTonChargeModal();
             await tonConnectUI.openModal();
             return;
         }
 
+        closeTonChargeModal();
         const nanoTon = BigInt(Math.round(amount * 1e9)).toString();
 
         try {
