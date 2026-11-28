@@ -102,6 +102,11 @@
         }
         .stat-label { font-size: 10px; color: #94a3b8; display: block; }
         .stat-val { font-size: 13px; font-weight: 900; color: var(--gold); }
+        .ton-charge-box {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
         .charge-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -365,7 +370,6 @@
 </head>
 <body>
 <div class="app">
-    <!-- هدر برند و انتخاب زبان -->
     <div class="brand-banner">
         <div class="brand-logo">✨ mobin stars</div>
         <div class="lang-bar">
@@ -375,7 +379,6 @@
         </div>
     </div>
 
-    <!-- موجودی‌ها و کیف پول -->
     <div class="wallet-panel">
         <div class="wallet-top">
             <span id="txt-vip" style="font-size:11.5px; font-weight:800; color:#e2e8f0;">💎 کیف پول و دارایی</span>
@@ -397,19 +400,20 @@
         </div>
     </div>
 
-    <!-- دکمه‌های شارژ و ارسال ان اف تی -->
+    <div class="ton-charge-box">
+        <input type="number" id="charge-ton-amount" class="input-box" style="margin:0; width:125px; padding:8px; font-size:12px;" value="1" min="0.1" max="10000" step="0.1" placeholder="0.1 - 10000">
+        <button type="button" class="btn-charge" style="flex:1;" id="btn-dep-ton" onclick="chargeTON()">💎 شارژ TON</button>
+    </div>
+
     <div class="charge-row">
-        <button type="button" class="btn-charge" id="btn-dep-ton" onclick="chargeTON()">💎 شارژ 1 TON</button>
-        <button type="button" class="btn-charge stars-highlight" id="btn-dep-stars" onclick="chargeStars()">⭐️ شارژ کردن استارز</button>
+        <button type="button" class="btn-charge stars-highlight" style="grid-column: span 2;" id="btn-dep-stars" onclick="chargeStars()">⭐️ شارژ کردن استارز</button>
         <button type="button" class="btn-charge" id="btn-dep-gift" onclick="chargeGift()">🎁 ارسال ان اف تی</button>
     </div>
 
-    <!-- پیام راهنمای ارسال ان اف تی به @mobin-377 -->
     <div id="gift-charge-notice" class="gift-box hidden">
         برای شارژ ان اف تی به این ایدی ان اف تی مورد نظرتو ارسال کن تا سریع براتون شارژ بشه و ادامه بازی بدین <b>@mobin-377</b>
     </div>
 
-    <!-- منوی تب‌ها -->
     <div class="tabs">
         <button type="button" class="tab-btn active" id="tab-btn-crash" onclick="openTab('crash', this)">🚀 انفجار</button>
         <button type="button" class="tab-btn" id="tab-btn-wheel" onclick="openTab('wheel', this)">🎡 گردونه</button>
@@ -417,7 +421,6 @@
         <button type="button" class="tab-btn" id="tab-btn-ref" onclick="openTab('ref', this)">👥 دعوت</button>
     </div>
 
-    <!-- تب انفجار ۷ ثانیه‌ای -->
     <div id="tab-crash" class="card">
         <div class="crash-screen">
             <canvas id="crash-canvas" width="360" height="175"></canvas>
@@ -450,7 +453,6 @@
         <button type="button" id="crash-action-btn" class="btn-main" onclick="onCrashAction()">ثبت شرط (7 ثانیه فرصت)</button>
     </div>
 
-    <!-- تب گردونه ۱۵ خانه -->
     <div id="tab-wheel" class="card hidden">
         <div style="text-align:center;">
             <div id="wheel-title" style="font-size:13.5px; font-weight:900; color:var(--gold);">🎡 گردونه ۱۵ خانه گیفت و NFT</div>
@@ -467,7 +469,6 @@
         <button type="button" id="wheel-spin-btn" class="btn-main" onclick="spinWheel()">چرخاندن گردونه با استارز ⭐️</button>
     </div>
 
-    <!-- تب انبار NFT و گیفت -->
     <div id="tab-inv" class="card hidden">
         <div id="inv-title" style="text-align:center; font-size:13.5px; font-weight:900; color:var(--gold);">🎒 گیفت‌ها و NFTهای تلگرام</div>
         <div id="inv-gift-msg" class="gift-box">
@@ -476,7 +477,6 @@
         <div id="inv-list" class="nft-grid"></div>
     </div>
 
-    <!-- تب دعوت و هدیه ۱۵ استارز -->
     <div id="tab-ref" class="card hidden" style="text-align:center;">
         <div id="ref-title" style="font-size:14px; font-weight:900; color:var(--gold);">🎁 هدیه و دعوت دوستان (15 ⭐️)</div>
         <p id="ref-desc" style="font-size:11.5px; color:#cbd5e1; line-height:1.7; margin:8px 0;">
@@ -489,8 +489,8 @@
 
 <script>
     const OWNER_TON_ADDRESS = "UQB8KbuFTEvPrcxiBP_G4qkNHNguS4i-qdKCE0WH1MWjQIP5";
-    const DEPOSIT_TON_AMOUNT = 1.0;
-    const DEPOSIT_NANO_TON = "1000000000"; // دقیقاً 1 TON
+    const MIN_TON_DEPOSIT = 0.1;
+    const MAX_TON_DEPOSIT = 10000;
 
     const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     if (tg) {
@@ -519,7 +519,7 @@
             ton: 'موجودی TON',
             stars: 'موجودی Stars',
             nft: 'گیفت و NFT',
-            depTon: '💎 شارژ 1 TON',
+            depTon: '💎 شارژ TON',
             depStars: '⭐️ شارژ کردن استارز',
             depGift: '🎁 ارسال ان اف تی',
             tCrash: '🚀 انفجار',
@@ -541,8 +541,9 @@
             refDesc: 'با ورود هر دوست یا دریافت هدیه اولیه، جایزه <b>15 استارز ⭐️</b> فعال می‌شود!',
             copyBtn: '📋 کپی لینک دعوت',
             copied: '✅ لینک کپی شد!',
+            invalidAmount: 'مقدار شارژ TON باید بین 0.1 تا 10000 باشد.',
             needWallet: 'ابتدا کیف پول TON خود را متصل کنید.',
-            txConfirmed: '✅ واریز 1 TON تایید شد و موجودی شما به صورت خودکار شارژ گردید!',
+            txConfirmed: (amt) => `✅ واریز ${amt} TON تایید شد و به موجودی شما اضافه گردید!`,
             txCancelled: '❌ تراکنش لغو یا رد شد؛ موجودی TON تغییر نکرد.'
         },
         en: {
@@ -551,7 +552,7 @@
             ton: 'TON Balance',
             stars: 'Stars Balance',
             nft: 'Gifts & NFTs',
-            depTon: '💎 Deposit 1 TON',
+            depTon: '💎 Deposit TON',
             depStars: '⭐️ Top Up Stars',
             depGift: '🎁 Send NFT',
             tCrash: '🚀 Crash',
@@ -573,8 +574,9 @@
             refDesc: 'Get a <b>15 Stars ⭐️</b> reward for first-time / referral bonus!',
             copyBtn: '📋 Copy Invite Link',
             copied: '✅ Link copied!',
+            invalidAmount: 'TON deposit amount must be between 0.1 and 10000.',
             needWallet: 'Please connect your TON wallet first.',
-            txConfirmed: '✅ 1 TON transaction confirmed! Your TON balance has been credited automatically.',
+            txConfirmed: (amt) => `✅ ${amt} TON deposit confirmed! Your balance has been updated.`,
             txCancelled: '❌ Transaction cancelled or failed; TON balance was not changed.'
         },
         ru: {
@@ -583,7 +585,7 @@
             ton: 'Баланс TON',
             stars: 'Баланс Stars',
             nft: 'Подарки и NFT',
-            depTon: '💎 Депозит 1 TON',
+            depTon: '💎 Депозит TON',
             depStars: '⭐️ Пополнить Stars',
             depGift: '🎁 Отправить NFT',
             tCrash: '🚀 Краш',
@@ -605,8 +607,9 @@
             refDesc: 'Награда <b>15 Stars ⭐️</b> активирована для пользователей!',
             copyBtn: '📋 Копировать ссылку',
             copied: '✅ Ссылка скопирована!',
+            invalidAmount: 'Сумма пополнения TON должна быть от 0.1 до 10000.',
             needWallet: 'Сначала подключите кошелёк TON.',
-            txConfirmed: '✅ Перевод 1 TON подтверждён! Баланс TON зачислен автоматически.',
+            txConfirmed: (amt) => `✅ Перевод ${amt} TON подтверждён! Баланс зачислен.`,
             txCancelled: '❌ Транзакция отменена; баланс TON не изменён.'
         }
     };
@@ -692,7 +695,7 @@
     function sellNFT(id) {
         const idx = userNFTs.findIndex(x => x.id === id);
         if (idx > -1) {
-            tonBalance += userNFTs[idx].value;
+            tonBalance = +(tonBalance + userNFTs[idx].value).toFixed(4);
             userNFTs.splice(idx, 1);
             refreshUI();
         }
@@ -715,6 +718,13 @@
 
     async function chargeTON() {
         const t = i18n[currentLang];
+        const amtInput = document.getElementById('charge-ton-amount');
+        const amount = amtInput ? parseFloat(amtInput.value) : NaN;
+
+        if (isNaN(amount) || amount < MIN_TON_DEPOSIT || amount > MAX_TON_DEPOSIT) {
+            return notify(t.invalidAmount);
+        }
+
         if (!tonConnectUI) {
             return notify(t.needWallet);
         }
@@ -722,30 +732,34 @@
             await tonConnectUI.openModal();
             return;
         }
+
+        const nanoTon = BigInt(Math.round(amount * 1e9)).toString();
+
         try {
             const txResult = await tonConnectUI.sendTransaction({
                 validUntil: Math.floor(Date.now() / 1000) + 180,
                 messages: [
                     {
                         address: OWNER_TON_ADDRESS,
-                        amount: DEPOSIT_NANO_TON
+                        amount: nanoTon
                     }
                 ]
             });
+
             if (txResult && txResult.boc) {
-                tonBalance = +(tonBalance + DEPOSIT_TON_AMOUNT).toFixed(2);
+                tonBalance = +(tonBalance + amount).toFixed(4);
                 refreshUI();
                 if (tg && tg.sendData) {
                     try {
                         tg.sendData(JSON.stringify({
                             action: 'ton_deposit',
-                            amount: DEPOSIT_TON_AMOUNT,
+                            amount: amount,
                             to: OWNER_TON_ADDRESS,
                             boc: txResult.boc
                         }));
                     } catch (e) {}
                 }
-                notify(t.txConfirmed);
+                notify(t.txConfirmed(amount));
             } else {
                 notify(t.txCancelled);
             }
@@ -768,12 +782,10 @@
     }
 
     function chargeGift() {
-        const notice = document.getElementById('gift-charge-notice');
-        notice.classList.remove('hidden');
+        document.getElementById('gift-charge-notice').classList.remove('hidden');
         notify('برای شارژ ان اف تی به این ایدی ان اف تی مورد نظرتو ارسال کن تا سریع براتون شارژ بشه و ادامه بازی بدین @mobin-377');
     }
 
-    // انفجار ۷ ثانیه‌ای
     let betMode = 'stars';
     let phase = 'WAITING';
     let countdown = 7;
@@ -903,7 +915,7 @@
             } else if (betMode === 'ton') {
                 const v = parseFloat(document.getElementById('bet-ton-val').value);
                 if (!v || v <= 0 || v > tonBalance) return notify('💎 !');
-                tonBalance = +(tonBalance - v).toFixed(2);
+                tonBalance = +(tonBalance - v).toFixed(4);
                 activeBet = { mode: 'ton', amount: v, cashed: false };
             } else {
                 const id = parseInt(document.getElementById('bet-nft-sel').value);
@@ -921,7 +933,7 @@
             if (activeBet.mode === 'stars') {
                 starsBalance += Math.floor(activeBet.amount * mult);
             } else {
-                tonBalance = +(tonBalance + activeBet.amount * mult).toFixed(2);
+                tonBalance = +(tonBalance + activeBet.amount * mult).toFixed(4);
             }
             refreshUI();
             btn.disabled = true;
@@ -929,7 +941,6 @@
         }
     }
 
-    // گردونه ۱۵ خانه
     const slices = [
         { lbl: '15 ⭐️', bg: '#facc15', fg: '#09090d', type: 'stars', val: 15 },
         { lbl: '🧸 Teddy', bg: '#151520', fg: '#fef08a', type: 'nft', art: '🧸', name: 'Plush Teddy Gift', price: 1.5 },
