@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mobin Mini Game</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a; --card-bg: #1e293b; --accent: #38bdf8;
+            --gold: #f59e0b; --danger: #ef4444; --success: #10b981;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; padding: 15px; background-color: var(--bg-color); color: white; user-select: none; overflow-x: hidden; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 12px 15px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .balance-box { font-size: 14px; font-weight: bold; }
+        .balance-box span { color: var(--gold); font-size: 16px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 12px; background: var(--card-bg); color: #94a3b8; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .tab-btn.active { background: var(--accent); color: #0f172a; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.4); margin-bottom: 15px; }
+        #crash-display { font-size: 48px; font-weight: 900; color: var(--success); margin: 30px 0; text-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+        .crashed { color: var(--danger) !important; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5) !important; }
+        .wheel-container { position: relative; width: 240px; height: 240px; margin: 10px auto 25px; }
+        .pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid var(--gold); z-index: 10; }
+        #wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #334155; background: conic-gradient(#ef4444 0deg 60deg, #3b82f6 60deg 120deg, #10b981 120deg 180deg, #f59e0b 180deg 240deg, #8b5cf6 240deg 300deg, #ec4899 300deg 360deg); transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 16px; text-align: center; margin-bottom: 12px; }
+        .action-btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; background: linear-gradient(135deg, #38bdf8, #2563eb); color: white; }
+        .action-btn:disabled { opacity: 0.5; }
+        .deposit-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .dep-btn { padding: 10px 5px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 12px; cursor: pointer; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="balance-box">موجودی: <span id="balance">100</span> سکه</div>
+        <div id="ton-connect"></div>
+    </div>
+    <div class="card" style="padding: 12px;">
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 8px;">افزایش موجودی سریع</div>
+        <div class="deposit-grid">
+            <button class="dep-btn" onclick="depositTON()">💎 شارژ با TON</button>
+            <button class="dep-btn" onclick="depositStars()">⭐️ شارژ با Stars</button>
+            <button class="dep-btn" onclick="depositNFT()">🎁 تبدیل NFT</button>
+        </div>
+    </div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('crash', this)">🚀 بازی انفجار</button>
+        <button class="tab-btn" onclick="switchTab('wheel', this)">🎡 گردونه شانس</button>
+    </div>
+    <div id="tab-crash" class="card">
+        <div>ضریب فعلی</div>
+        <div id="crash-display">1.00x</div>
+        <input type="number" id="crash-bet" value="10" min="1" placeholder="مبلغ شرط">
+        <button id="crash-btn" class="action-btn" onclick="handleCrashAction()">شروع بازی</button>
+    </div>
+    <div id="tab-wheel" class="card hidden">
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div id="wheel"></div>
+        </div>
+        <input type="number" id="wheel-bet" value="10" min="1" placeholder="مبلغ شرط">
+        <button id="wheel-btn" class="action-btn" onclick="spinWheel()">چرخاندن گردونه</button>
+    </div>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://Mobin3977.github.io/mobin_bot/tonconnect-manifest.json',
+            buttonRootId: 'ton-connect'
+        });
+
+        let balance = 100, crashInterval = null, currentMultiplier = 1.00, isPlayingCrash = false, crashPoint = 1.00;
+
+        function updateBalance(amount) {
+            balance += amount;
+            document.getElementById('balance').innerText = balance.toFixed(2);
+        }
+
+        function switchTab(tab, el) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('tab-crash').classList.add('hidden');
+            document.getElementById('tab-wheel').classList.add('hidden');
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+        }
+
+        function generateCrashPoint() {
+            if (Math.random() < 0.08) return 1.00;
+            const e = 2 ** 32, h = Math.floor(Math.random() * e);
+            return Math.max(1.01, Math.floor((100 * e - h) / (e - h)) / 100);
+        }
+
+        function handleCrashAction() {
+            const btn = document.getElementById('crash-btn'), display = document.getElementById('crash-display');
+            const bet = parseFloat(document.getElementById('crash-bet').value);
+            if (!isPlayingCrash) {
+                if (bet > balance || bet <= 0) return tg.showAlert('موجودی کافی نیست!');
+                updateBalance(-bet);
+                isPlayingCrash = true; currentMultiplier = 1.00; crashPoint = generateCrashPoint();
+                display.classList.remove('crashed');
+                btn.innerText = 'برداشت جایزه'; btn.style.background = '#10b981';
+                crashInterval = setInterval(() => {
+                    currentMultiplier += 0.03 * (currentMultiplier * 0.5);
+                    display.innerText = currentMultiplier.toFixed(2) + 'x';
+                    if (currentMultiplier >= crashPoint) {
+                        clearInterval(crashInterval); isPlayingCrash = false;
+                        display.innerText = crashPoint.toFixed(2) + 'x (انفجار!)';
+                        display.classList.add('crashed');
+                        btn.innerText = 'شروع مجدد'; btn.style.background = '';
+                    }
+                }, 100);
+            } else {
+                clearInterval(crashInterval); isPlayingCrash = false;
+                const winAmount = bet * currentMultiplier;
+                updateBalance(winAmount);
+                tg.showAlert(`برنده شدید! مبلغ ${winAmount.toFixed(2)} سکه اضافه شد.`);
+                btn.innerText = 'شروع بازی'; btn.style.background = '';
+            }
+        }
+
+        let currentRotation = 0;
+        function spinWheel() {
+            const bet = parseFloat(document.getElementById('wheel-bet').value);
+            if (bet > balance || bet <= 0) return tg.showAlert('موجودی کافی نیست!');
+            updateBalance(-bet);
+            const btn = document.getElementById('wheel-btn'); btn.disabled = true;
+            const multipliers = [0, 0.5, 1.2, 0, 2.0, 0.2];
+            const sliceIndex = Math.floor(Math.random() * 6);
+            currentRotation += (360 * 5) + (360 - (sliceIndex * 60 + 30));
+            document.getElementById('wheel').style.transform = `rotate(${currentRotation}deg)`;
+            setTimeout(() => {
+                const win = bet * multipliers[sliceIndex];
+                updateBalance(win);
+                tg.showAlert(`گردونه روی ضریب ${multipliers[sliceIndex]}x ایستاد! برد: ${win.toFixed(2)}`);
+                btn.disabled = false;
+            }, 4100);
+        }
+
+        async function depositTON() {
+            if (!tonConnectUI.connected) return tonConnectUI.openModal();
+            try {
+                await tonConnectUI.sendTransaction({
+                    validUntil: Math.floor(Date.now() / 1000) + 60,
+                    messages: [{
+                        address: "UQB8KbuFTEvPrcxiBP_G4qkNHNguS4i-qdKCE0WH1MWjQIP5",
+                        amount: "1000000000" // معادل 1 TON
+                    }]
+                });
+                updateBalance(500);
+                tg.showAlert("تراکنش TON انجام شد و 500 سکه به حساب شما اضافه شد!");
+            } catch (e) {
+                tg.showAlert("تراکنش لغو شد.");
+            }
+        }
+
+        function depositStars() {
+            tg.sendData(JSON.stringify({ action: "buy_stars", amount: 50 }));
+            tg.close();
+        }
+
+        function depositNFT() {
+            tg.showAlert("برای تبدیل NFT، گیفت تلگرام خود را به حساب ربات منتقل کنید.");
+        }
+    </script>
+</body>
+</html>
