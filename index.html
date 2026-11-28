@@ -3,21 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GOLD RUSH VIP | TON & NFT</title>
+    <title>GOLD RUSH ELITE | TON & STARS</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
         :root {
-            --bg-main: #050507;
-            --bg-card: rgba(18, 18, 24, 0.92);
-            --gold-light: #fef08a;
+            --bg-obsidian: #060608;
+            --surface: #111116;
+            --surface-elevated: #181820;
+            --gold-bright: #fef08a;
             --gold: #facc15;
-            --gold-dark: #ca8a04;
-            --gold-glow: rgba(250, 204, 21, 0.45);
-            --border-gold: rgba(250, 204, 21, 0.28);
-            --danger: #ff3b3b;
-            --success: #00e676;
+            --gold-deep: #b45309;
+            --gold-glow: rgba(250, 204, 21, 0.35);
+            --border-subtle: rgba(250, 204, 21, 0.22);
+            --text-dim: #94a3b8;
+            --danger: #f43f5e;
+            --success: #10b981;
         }
         * {
             box-sizing: border-box;
@@ -26,254 +28,264 @@
         }
         body {
             margin: 0;
-            padding: 14px;
-            background-color: var(--bg-main);
+            padding: 12px;
+            background-color: var(--bg-obsidian);
             background-image: 
-                radial-gradient(circle at 50% -10%, rgba(250, 204, 21, 0.18) 0%, transparent 55%),
-                radial-gradient(circle at 100% 100%, rgba(202, 138, 4, 0.1) 0%, transparent 50%);
-            color: #ffffff;
+                radial-gradient(ellipse at top, rgba(250, 204, 21, 0.14) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(180, 83, 9, 0.08) 0%, transparent 50%);
+            color: #f8fafc;
             user-select: none;
             overflow-x: hidden;
             min-height: 100vh;
         }
 
-        /* هدر VIP */
-        .header-card {
+        /* هدر و کارت موجودی‌ها */
+        .top-header {
+            background: linear-gradient(160deg, #16161e 0%, #0c0c10 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .header-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: linear-gradient(145deg, #16161d, #0c0c10);
-            border: 1px solid var(--border-gold);
-            padding: 12px 16px;
-            border-radius: 18px;
-            margin-bottom: 14px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            margin-bottom: 10px;
         }
-        .bal-group { display: flex; flex-direction: column; gap: 3px; }
-        .bal-title { font-size: 11px; color: #9ca3af; }
-        .bal-amount {
-            font-size: 19px;
+        .brand-title {
+            font-size: 15px;
             font-weight: 900;
-            background: linear-gradient(to left, #fef08a, #facc15, #eab308);
+            letter-spacing: 0.5px;
+            background: linear-gradient(to left, #fef08a, #facc15);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.3));
         }
-        .nft-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: rgba(250, 204, 21, 0.12);
-            border: 1px solid rgba(250, 204, 21, 0.3);
-            color: var(--gold-light);
-            font-size: 11px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 20px;
-            width: fit-content;
-        }
-
-        /* نوار شارژ حساب */
-        .deposit-bar {
+        .balances-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            margin-bottom: 14px;
+        }
+        .bal-pill {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(250, 204, 21, 0.18);
+            border-radius: 12px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .bal-pill-label { font-size: 10px; color: var(--text-dim); display: block; }
+        .bal-pill-val { font-size: 14px; font-weight: 900; color: var(--gold); margin-top: 2px; display: block; }
+
+        /* دکمه‌های شارژ */
+        .deposit-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
         }
         .dep-btn {
-            background: linear-gradient(180deg, #1e1b11 0%, #100f0b 100%);
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(180deg, #1f1c12 0%, #12110c 100%);
             border: 1px solid rgba(250, 204, 21, 0.35);
-            color: var(--gold);
-            padding: 11px 4px;
+            color: var(--gold-bright);
+            padding: 10px 4px;
             border-radius: 14px;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transition: transform 0.12s ease;
         }
-        .dep-btn:active { transform: scale(0.95); background: #2c2614; }
+        .dep-btn:active { transform: scale(0.95); }
 
-        /* تب‌های ناوبری */
-        .tabs {
+        /* نوار تب‌ها (4 تب) */
+        .nav-bar {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            background: #0e0e13;
-            padding: 6px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background: #0d0d12;
+            padding: 5px;
             border-radius: 16px;
-            border: 1px solid #22222c;
+            border: 1px solid #1e1e28;
             margin-bottom: 14px;
         }
-        .tab-btn {
-            padding: 11px 4px;
+        .nav-item {
+            position: relative;
+            z-index: 10;
+            padding: 10px 2px;
             border: none;
-            border-radius: 12px;
+            border-radius: 11px;
             background: transparent;
-            color: #8b8b99;
-            font-size: 12px;
+            color: var(--text-dim);
+            font-size: 11px;
             font-weight: 800;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
         }
-        .tab-btn.active {
+        .nav-item.active {
             background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
-            color: #000000;
+            color: #050507;
             box-shadow: 0 4px 15px var(--gold-glow);
         }
 
-        /* باکس اصلی بازی‌ها */
-        .panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border-gold);
+        /* کارت محتوا */
+        .card-panel {
+            background: linear-gradient(180deg, #131319 0%, #0c0c10 100%);
+            border: 1px solid var(--border-subtle);
             border-radius: 22px;
             padding: 16px;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
             position: relative;
         }
 
-        /* استایل ویژه بازی انفجار */
-        .crash-stage {
+        /* استیج بازی انفجار */
+        .crash-viewport {
             position: relative;
             width: 100%;
-            height: 225px;
-            background: radial-gradient(circle at bottom left, #241d09 0%, #08080b 75%);
-            border: 1px solid rgba(250, 204, 21, 0.3);
+            height: 215px;
+            background: radial-gradient(circle at 20% 85%, #261e09 0%, #08080b 75%);
+            border: 1px solid rgba(250, 204, 21, 0.28);
             border-radius: 18px;
             overflow: hidden;
             margin-bottom: 14px;
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.9);
+            box-shadow: inset 0 0 35px rgba(0,0,0,0.95);
         }
         #crash-canvas {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
+            pointer-events: none;
         }
-        .crash-hud {
+        .crash-info {
             position: absolute;
-            top: 22px;
+            top: 20px;
             left: 0;
             right: 0;
             text-align: center;
             z-index: 5;
+            pointer-events: none;
         }
-        #crash-status {
+        #crash-timer-badge {
             display: inline-block;
-            background: rgba(0, 0, 0, 0.65);
-            border: 1px solid rgba(250, 204, 21, 0.25);
+            background: rgba(10, 10, 14, 0.8);
+            border: 1px solid rgba(250, 204, 21, 0.3);
             padding: 4px 12px;
             border-radius: 20px;
-            font-size: 12px;
-            color: var(--gold-light);
+            font-size: 11px;
+            color: var(--gold-bright);
             font-weight: 700;
             margin-bottom: 6px;
         }
-        #crash-multiplier {
-            font-size: 50px;
+        #crash-mult-text {
+            font-size: 48px;
             font-weight: 900;
             color: #ffffff;
             text-shadow: 0 0 25px var(--gold-glow);
-            line-height: 1.1;
+            line-height: 1.05;
         }
-        .text-danger { color: var(--danger) !important; text-shadow: 0 0 25px rgba(255, 59, 59, 0.7) !important; }
-        .text-gold { color: var(--gold) !important; }
+        .crashed-color { color: var(--danger) !important; text-shadow: 0 0 25px rgba(244, 63, 94, 0.7) !important; }
+        .flying-color { color: var(--gold) !important; }
 
-        /* موشک NFT */
-        #rocket-obj {
+        #nft-rocket-el {
             position: absolute;
-            bottom: 18px;
-            left: 22px;
+            bottom: 16px;
+            left: 20px;
             z-index: 6;
+            pointer-events: none;
             display: flex;
             flex-direction: column;
             align-items: center;
             transition: transform 0.09s linear;
         }
-        .rocket-emoji {
-            font-size: 40px;
-            filter: drop-shadow(0 0 15px var(--gold));
-        }
-        .rocket-tag {
-            background: linear-gradient(90deg, #fde047, #ca8a04);
+        .rocket-body { font-size: 38px; filter: drop-shadow(0 0 14px var(--gold)); }
+        .rocket-pill {
+            background: linear-gradient(90deg, #fef08a, #ca8a04);
             color: #000;
             font-size: 9px;
             font-weight: 900;
             padding: 1px 6px;
             border-radius: 6px;
             margin-top: -5px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.8);
         }
 
-        /* فرم شرط‌بندی */
-        .switch-row {
+        /* انتخاب ارز شرط در انفجار (TON / Stars / NFT) */
+        .currency-selector {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
             margin-bottom: 10px;
         }
-        .switch-btn {
-            padding: 9px;
+        .curr-chip {
+            position: relative;
+            z-index: 10;
+            padding: 9px 4px;
             border-radius: 12px;
-            border: 1px solid #272732;
+            border: 1px solid #262630;
             background: #0a0a0e;
-            color: #9ca3af;
-            font-size: 12px;
+            color: var(--text-dim);
+            font-size: 11px;
             font-weight: 800;
             cursor: pointer;
         }
-        .switch-btn.active {
+        .curr-chip.selected {
             border-color: var(--gold);
-            background: rgba(250, 204, 21, 0.12);
+            background: rgba(250, 204, 21, 0.14);
             color: var(--gold);
         }
-        .vip-input {
+
+        .gold-input {
             width: 100%;
-            padding: 13px;
+            padding: 12px;
             border-radius: 14px;
             border: 1px solid rgba(250, 204, 21, 0.35);
             background: #07070a;
             color: var(--gold);
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 900;
             text-align: center;
             margin-bottom: 12px;
             outline: none;
         }
-        .btn-primary {
+        .btn-gold-main {
+            position: relative;
+            z-index: 10;
             width: 100%;
             padding: 15px;
             border: none;
             border-radius: 15px;
-            background: linear-gradient(135deg, #fef08a 0%, #facc15 45%, #ca8a04 100%);
-            color: #000000;
-            font-size: 16px;
+            background: linear-gradient(135deg, #fef08a 0%, #facc15 50%, #ca8a04 100%);
+            color: #050507;
+            font-size: 15px;
             font-weight: 900;
             cursor: pointer;
-            box-shadow: 0 6px 22px var(--gold-glow);
-            transition: transform 0.15s;
+            box-shadow: 0 6px 20px var(--gold-glow);
+            transition: transform 0.12s ease;
         }
-        .btn-primary:active { transform: scale(0.98); }
-        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-        .btn-cashout {
-            background: linear-gradient(135deg, #69f0ae 0%, #00e676 50%, #00c853 100%) !important;
-            box-shadow: 0 6px 25px rgba(0, 230, 118, 0.45) !important;
+        .btn-gold-main:active { transform: scale(0.97); }
+        .btn-gold-main:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .btn-green-win {
+            background: linear-gradient(135deg, #6ee7b7 0%, #10b981 50%, #059669 100%) !important;
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.45) !important;
         }
 
-        /* گردونه شانس 15 تایی */
-        .wheel-stage {
+        /* گردونه شانس 15 خانه لوکس */
+        .wheel-container {
             position: relative;
-            width: 295px;
-            height: 295px;
-            margin: 12px auto 22px;
+            width: 300px;
+            height: 300px;
+            margin: 12px auto 20px;
             border-radius: 50%;
-            padding: 8px;
-            background: conic-gradient(from 0deg, #facc15, #713f12, #facc15, #713f12, #facc15);
-            box-shadow: 0 0 35px rgba(250, 204, 21, 0.25);
+            padding: 10px;
+            background: radial-gradient(circle, #2b220a, #09090c);
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 35px rgba(250, 204, 21, 0.28), inset 0 0 15px #000;
         }
-        .wheel-pin {
+        .wheel-pointer-top {
             position: absolute;
-            top: -14px;
+            top: -15px;
             left: 50%;
             transform: translateX(-50%);
             width: 0;
@@ -283,8 +295,9 @@
             border-top: 28px solid #ffffff;
             filter: drop-shadow(0 0 8px var(--gold));
             z-index: 20;
+            pointer-events: none;
         }
-        .wheel-hub {
+        .wheel-center-cap {
             position: absolute;
             top: 50%;
             left: 50%;
@@ -292,10 +305,11 @@
             width: 52px;
             height: 52px;
             border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #fef08a, #ca8a04);
-            border: 4px solid #09090b;
-            box-shadow: 0 0 15px rgba(0,0,0,0.9);
+            background: radial-gradient(circle at 30% 30%, #fef08a, #b45309);
+            border: 4px solid #09090c;
+            box-shadow: 0 0 18px rgba(0,0,0,0.9);
             z-index: 15;
+            pointer-events: none;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -318,299 +332,628 @@
             gap: 10px;
             margin-top: 12px;
         }
-        .inv-item {
-            background: linear-gradient(160deg, #161510, #0b0b0e);
-            border: 1px solid rgba(250, 204, 21, 0.35);
+        .inv-card {
+            background: linear-gradient(160deg, #181611, #0c0c10);
+            border: 1px solid rgba(250, 204, 21, 0.32);
             border-radius: 16px;
             padding: 14px 10px;
             text-align: center;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.6);
         }
-        .inv-emoji { font-size: 38px; margin-bottom: 6px; filter: drop-shadow(0 0 10px rgba(250,204,21,0.3)); }
-        .inv-name { font-size: 13px; font-weight: 800; color: #fff; }
-        .inv-price { font-size: 12px; color: var(--gold); font-weight: 700; margin: 4px 0 10px; }
-        .inv-sell {
+        .inv-icon { font-size: 36px; margin-bottom: 6px; }
+        .inv-title { font-size: 12px; font-weight: 800; color: #fff; }
+        .inv-sub { font-size: 11px; color: var(--gold); margin: 4px 0 10px; }
+        .inv-sell-btn {
             width: 100%;
             padding: 7px;
             border-radius: 10px;
             border: 1px solid var(--gold);
-            background: rgba(250, 204, 21, 0.1);
+            background: rgba(250, 204, 21, 0.12);
             color: var(--gold);
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
         }
-        .hidden { display: none; }
+
+        /* بخش زیرمجموعه‌گیری */
+        .ref-box {
+            background: #08080b;
+            border: 1px dashed var(--gold);
+            border-radius: 14px;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 12px;
+            color: var(--gold-bright);
+            word-break: break-all;
+            direction: ltr;
+        }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <!-- هدر -->
-    <div class="header-card">
-        <div class="bal-group">
-            <span class="bal-title">موجودی کیف پول بازی</span>
-            <div class="bal-amount">💎 <span id="balance">2.50</span> TON</div>
-            <div class="nft-pill">🎁 <span id="nft-total">1</span> NFT فعال</div>
+    <!-- هدر موجودی‌ها -->
+    <div class="top-header">
+        <div class="header-row">
+            <span class="brand-title">👑 GOLD RUSH ELITE</span>
+            <div id="ton-connect"></div>
         </div>
-        <div id="ton-connect"></div>
-    </div>
-
-    <!-- شارژ حساب -->
-    <div class="deposit-bar">
-        <button class="dep-btn" onclick="depositTON()">💎 شارژ TON</button>
-        <button class="dep-btn" onclick="depositStars()">⭐️ شارژ Stars</button>
-        <button class="dep-btn" onclick="depositGift()">🎁 شارژ گیفت</button>
-    </div>
-
-    <!-- منوی تب‌ها -->
-    <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('crash', this)">🚀 انفجار NFT</button>
-        <button class="tab-btn" onclick="openTab('wheel', this)">🎡 گردونه 15 تایی</button>
-        <button class="tab-btn" onclick="openTab('inventory', this)">🎒 انبار NFT</button>
-    </div>
-
-    <!-- بازی ۱: انفجار -->
-    <div id="tab-crash" class="panel">
-        <div class="crash-stage">
-            <canvas id="crash-canvas" width="360" height="225"></canvas>
-            <div id="rocket-obj">
-                <span class="rocket-emoji">🚀</span>
-                <span class="rocket-tag">NFT</span>
+        <div class="balances-grid">
+            <div class="bal-pill">
+                <span class="bal-pill-label">موجودی TON</span>
+                <span class="bal-pill-val">💎 <span id="bal-ton">2.50</span></span>
             </div>
-            <div class="crash-hud">
-                <div id="crash-status">⏳ شروع دست بعدی تا 10 ثانیه...</div>
-                <div id="crash-multiplier">1.00x</div>
+            <div class="bal-pill">
+                <span class="bal-pill-label">موجودی Stars</span>
+                <span class="bal-pill-val">⭐️ <span id="bal-stars">60</span></span>
+            </div>
+            <div class="bal-pill">
+                <span class="bal-pill-label">گیفت و NFT</span>
+                <span class="bal-pill-val">🎁 <span id="bal-nft">1</span></span>
             </div>
         </div>
+    </div>
 
-        <div class="switch-row">
-            <button class="switch-btn active" id="mode-ton" onclick="setBetMode('ton')">💎 شرط با TON</button>
-            <button class="switch-btn" id="mode-nft" onclick="setBetMode('nft')">🎁 شرط با NFT</button>
+    <!-- نوار افزایش موجودی -->
+    <div class="deposit-grid">
+        <button type="button" class="dep-btn" onclick="depositTON()">💎 شارژ TON</button>
+        <button type="button" class="dep-btn" onclick="depositStars()">⭐️ شارژ Stars</button>
+        <button type="button" class="dep-btn" onclick="depositGift()">🎁 شارژ گیفت</button>
+    </div>
+
+    <!-- منوی ناوبری -->
+    <div class="nav-bar">
+        <button type="button" class="nav-item active" onclick="switchTab('crash', this)">🚀 انفجار</button>
+        <button type="button" class="nav-item" onclick="switchTab('wheel', this)">🎡 گردونه</button>
+        <button type="button" class="nav-item" onclick="switchTab('inventory', this)">🎒 انبار NFT</button>
+        <button type="button" class="nav-item" onclick="switchTab('referral', this)">👥 دعوت (+1⭐️)</button>
+    </div>
+
+    <!-- تب ۱: بازی انفجار (حداقل 50 استارز یا TON یا NFT) -->
+    <div id="tab-crash" class="card-panel">
+        <div class="crash-viewport">
+            <canvas id="crash-canvas" width="360" height="215"></canvas>
+            <div id="nft-rocket-el">
+                <span class="rocket-body">🚀</span>
+                <span class="rocket-pill">NFT</span>
+            </div>
+            <div class="crash-info">
+                <div id="crash-timer-badge">⏳ شروع دست بعدی تا 10 ثانیه...</div>
+                <div id="crash-mult-text">1.00x</div>
+            </div>
         </div>
 
-        <div id="ton-input-box">
-            <input type="number" id="crash-bet-ton" class="vip-input" value="1.0" step="0.5" min="0.1" placeholder="مقدار TON">
-        </div>
-        <div id="nft-select-box" class="hidden">
-            <select id="crash-bet-nft" class="vip-input"></select>
+        <div class="currency-selector">
+            <button type="button" class="curr-chip selected" id="chip-stars" onclick="selectCrashMode('stars')">⭐️ با Stars (حداقل 50)</button>
+            <button type="button" class="curr-chip" id="chip-ton" onclick="selectCrashMode('ton')">💎 با TON</button>
+            <button type="button" class="curr-chip" id="chip-nft" onclick="selectCrashMode('nft')">🎁 با NFT</button>
         </div>
 
-        <button id="crash-action-btn" class="btn-primary" onclick="onCrashButtonClick()">ثبت شرط (10 ثانیه فرصت)</button>
-        <div style="font-size: 11px; color: #9ca3af; margin-top: 10px;">
-            🔥 جایزه ویژه: با برد بالای <b style="color:var(--gold)">6 TON</b> یک NFT تلگرام هدیه بگیرید!
+        <div id="box-stars">
+            <input type="number" id="input-crash-stars" class="gold-input" value="50" min="50" step="10" placeholder="حداقل 50 استارز">
+        </div>
+        <div id="box-ton" class="hidden">
+            <input type="number" id="input-crash-ton" class="gold-input" value="1.0" min="0.1" step="0.5" placeholder="مقدار TON">
+        </div>
+        <div id="box-nft" class="hidden">
+            <select id="select-crash-nft" class="gold-input"></select>
+        </div>
+
+        <button type="button" id="crash-btn" class="btn-gold-main" onclick="handleCrashClick()">ثبت شرط (10 ثانیه فرصت)</button>
+        <div style="font-size: 11px; color: var(--text-dim); margin-top: 10px; text-align: center;">
+            🔥 با برد بالای <b style="color:var(--gold)">6 TON</b> (یا معادل آن) یک NFT کلکسیونی هدیه می‌گیرید!
         </div>
     </div>
 
-    <!-- بازی ۲: گردونه 15 تایی -->
-    <div id="tab-wheel" class="panel hidden">
-        <div style="font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 4px;">
-            گردونه شانس NFT تلگرام (15 خانه)
+    <!-- تب ۲: گردونه شانس 15 خانه (ورودی بالای 15 استارز) -->
+    <div id="tab-wheel" class="card-panel hidden">
+        <div style="text-align: center; margin-bottom: 6px;">
+            <div style="font-size: 14px; font-weight: 900; color: var(--gold);">🎡 گردونه جوایز تلگرام (15 خانه)</div>
+            <div style="font-size: 11px; color: var(--text-dim);">حداقل مبلغ بازی: 15 استارز (هر چه بیشتر، شانس شما هیجان‌انگیزتر!)</div>
         </div>
-        <div style="font-size: 11px; color: #9ca3af; margin-bottom: 8px;">
-            هزینه هر چرخش: 0.5 TON | جوایز مستقیم به انبار NFT اضافه می‌شوند
-        </div>
-        <div class="wheel-stage">
-            <div class="wheel-pin"></div>
-            <div class="wheel-hub">GOLD</div>
+
+        <div class="wheel-container">
+            <div class="wheel-pointer-top"></div>
+            <div class="wheel-center-cap">GOLD</div>
             <canvas id="wheel-canvas" width="340" height="340"></canvas>
         </div>
-        <button id="spin-btn" class="btn-primary" onclick="spinWheel()">🎡 چرخاندن گردونه (0.5 TON)</button>
+
+        <input type="number" id="input-wheel-stars" class="gold-input" value="15" min="15" step="5" placeholder="مبلغ شرط (حداقل 15 استارز)">
+        <button type="button" id="wheel-spin-btn" class="btn-gold-main" onclick="spinTheWheel()">چرخاندن گردونه با استارز ⭐️</button>
     </div>
 
-    <!-- بخش ۳: انبار NFT -->
-    <div id="tab-inventory" class="panel hidden">
-        <div style="font-size: 15px; font-weight: 900; color: var(--gold); margin-bottom: 4px;">
-            🎒 کلکسیون NFTهای شما
+    <!-- تب ۳: انبار گیفت و NFT -->
+    <div id="tab-inventory" class="card-panel hidden">
+        <div style="text-align: center;">
+            <div style="font-size: 15px; font-weight: 900; color: var(--gold);">🎒 کلکسیون گیفت‌ها و NFTهای شما</div>
+            <div style="font-size: 11px; color: var(--text-dim); margin-top: 3px;">
+                می‌توانید از این آیتم‌ها دوباره در بازی انفجار استفاده کنید یا به TON بفروشید.
+            </div>
         </div>
-        <div style="font-size: 11px; color: #9ca3af;">
-            NFTهای برنده شده را می‌توانید دوباره در بازی انفجار شرط ببندید یا نقد کنید.
+        <div id="inventory-grid" class="inv-grid"></div>
+    </div>
+
+    <!-- تب ۴: زیرمجموعه‌گیری (+1 استارز برای هر دو نفر) -->
+    <div id="tab-referral" class="card-panel hidden">
+        <div style="text-align: center;">
+            <div style="font-size: 16px; font-weight: 900; color: var(--gold);">👥 دعوت از دوستان و دریافت استارز</div>
+            <p style="font-size: 12px; color: #cbd5e1; line-height: 1.7; margin: 10px 0;">
+                با ارسال لینک اختصاصی زیر به دوستانتان، به محض ورود هر نفر به ربات،
+                <b style="color:var(--gold)">۱ استارز ⭐️ به شما</b> و <b style="color:var(--gold)">۱ استارز ⭐️ به دوستتان</b> هدیه داده می‌شود!
+            </p>
+            <div class="ref-box" id="ref-link-text">https://t.me/Mobin3977_bot?start=ref_user</div>
+            <button type="button" class="btn-gold-main" onclick="copyRefLink()">📋 کپی لینک دعوت اختصاصی</button>
+            <div style="margin-top: 14px; font-size: 12px; color: var(--text-dim);">
+                تعداد دعوت‌های موفق شما: <b id="ref-count" style="color:var(--gold)">0</b> نفر
+            </div>
         </div>
-        <div id="nft-list" class="inv-grid"></div>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-        tg.setHeaderColor('#050507');
-        tg.setBackgroundColor('#050507');
+        // راه‌اندازی ایمن تلگرام WebApp
+        const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+        if (tg) {
+            try {
+                tg.ready();
+                tg.expand();
+                tg.setHeaderColor('#060608');
+                tg.setBackgroundColor('#060608');
+            } catch (e) { console.log(e); }
+        }
 
-        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: 'https://Mobin3977.github.io/mobin_bot/tonconnect-manifest.json',
-            buttonRootId: 'ton-connect'
-        });
+        function notify(msg) {
+            if (tg && tg.showAlert) {
+                try { tg.showAlert(msg); } catch (e) { alert(msg); }
+            } else {
+                alert(msg);
+            }
+        }
 
+        // راه‌اندازی ایمن TON Connect (جلوگیری از کرش در مرورگر عادی)
+        let tonConnectUI = null;
+        try {
+            if (window.TON_CONNECT_UI) {
+                tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                    manifestUrl: 'https://Mobin3977.github.io/mobin_bot/tonconnect-manifest.json',
+                    buttonRootId: 'ton-connect'
+                });
+            }
+        } catch (err) {
+            console.warn("TON Connect init skipped:", err);
+        }
+
+        // اطلاعات کاربر و موجودی‌ها
+        let userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : Math.floor(100000 + Math.random() * 900000);
         let tonBalance = 2.50;
+        let starsBalance = 60; // موجودی اولیه استارز برای تست
+        let refCount = 0;
         let userNFTs = [
             { id: 101, name: "موشک طلایی #14", icon: "🚀", value: 2.0 }
         ];
 
-        function refreshUI() {
-            document.getElementById('balance').innerText = tonBalance.toFixed(2);
-            document.getElementById('nft-total').innerText = userNFTs.length;
+        // بررسی ورود با لینک زیرمجموعه‌گیری (Start Param)
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+            const param = tg.initDataUnsafe.start_param;
+            if (param.startsWith('ref_') && !localStorage.getItem('ref_claimed')) {
+                starsBalance += 1;
+                localStorage.setItem('ref_claimed', 'true');
+                setTimeout(() => notify("🎁 خوش آمدید! به خاطر ورود با لینک دعوت، 1 استارز ⭐️ هدیه گرفتید!"), 800);
+            }
+        }
 
-            const select = document.getElementById('crash-bet-nft');
-            select.innerHTML = '';
+        document.getElementById('ref-link-text').innerText = `https://t.me/Mobin3977_bot?start=ref_${userId}`;
+
+        function updateAllUI() {
+            document.getElementById('bal-ton').innerText = tonBalance.toFixed(2);
+            document.getElementById('bal-stars').innerText = Math.floor(starsBalance);
+            document.getElementById('bal-nft').innerText = userNFTs.length;
+            document.getElementById('ref-count').innerText = refCount;
+
+            const selectEl = document.getElementById('select-crash-nft');
+            selectEl.innerHTML = '';
             if (userNFTs.length === 0) {
-                select.innerHTML = '<option value="">انبار NFT شما خالی است</option>';
+                selectEl.innerHTML = '<option value="">انبار NFT شما خالی است</option>';
             } else {
-                userNFTs.forEach(nft => {
-                    select.innerHTML += `<option value="${nft.id}">${nft.icon} ${nft.name} (${nft.value} TON)</option>`;
+                userNFTs.forEach(item => {
+                    selectEl.innerHTML += `<option value="${item.id}">${item.icon} ${item.name} (ارزش: ${item.value} TON)</option>`;
                 });
             }
 
-            const list = document.getElementById('nft-list');
-            list.innerHTML = '';
+            const invGrid = document.getElementById('inventory-grid');
+            invGrid.innerHTML = '';
             if (userNFTs.length === 0) {
-                list.innerHTML = '<div style="grid-column: span 2; color: #777; padding: 25px;">انبار خالی است! در گردونه یا انفجار NFT ببرید.</div>';
+                invGrid.innerHTML = '<div style="grid-column: span 2; color: #64748b; padding: 25px; text-align:center;">هنوز گیفت یا NFT ندارید! در گردونه یا انفجار برنده شوید.</div>';
             } else {
-                userNFTs.forEach(nft => {
-                    list.innerHTML += `
-                        <div class="inv-item">
-                            <div class="inv-emoji">${nft.icon}</div>
-                            <div class="inv-name">${nft.name}</div>
-                            <div class="inv-price">ارزش: ${nft.value} TON</div>
-                            <button class="inv-sell" onclick="sellNFT(${nft.id})">فروش (${nft.value} TON)</button>
+                userNFTs.forEach(item => {
+                    invGrid.innerHTML += `
+                        <div class="inv-card">
+                            <div class="inv-icon">${item.icon}</div>
+                            <div class="inv-title">${item.name}</div>
+                            <div class="inv-sub">ارزش: ${item.value} TON</div>
+                            <button type="button" class="inv-sell-btn" onclick="sellNFTItem(${item.id})">فروش (${item.value} TON)</button>
                         </div>
                     `;
                 });
             }
         }
 
-        function sellNFT(id) {
+        function sellNFTItem(id) {
             const idx = userNFTs.findIndex(x => x.id === id);
             if (idx > -1) {
                 tonBalance += userNFTs[idx].value;
                 userNFTs.splice(idx, 1);
-                refreshUI();
-                tg.showAlert("✅ NFT به TON تبدیل شد!");
+                updateAllUI();
+                notify("✅ آیتم به موجودی TON شما تبدیل شد!");
             }
         }
 
-        function openTab(tabName, btn) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            ['crash', 'wheel', 'inventory'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
-            refreshUI();
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            btnEl.classList.add('active');
+            ['crash', 'wheel', 'inventory', 'referral'].forEach(id => {
+                document.getElementById('tab-' + id).classList.add('hidden');
+            });
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            updateAllUI();
+        }
+
+        function copyRefLink() {
+            const link = document.getElementById('ref-link-text').innerText;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(link);
+            }
+            notify("✅ لینک دعوت کپی شد! با ورود هر دوست، 1 استارز به شما و 1 استارز به دوستتان اضافه می‌شود.");
         }
 
         // ==========================================
-        // گرافیک و منطق بازی انفجار
+        // بازی انفجار (Stars بالای 50 / TON / NFT)
         // ==========================================
-        let betMode = 'ton';
+        let crashMode = 'stars';
         let gameState = 'WAITING';
-        let countdown = 10;
+        let timerSec = 10;
         let currentMult = 1.00;
-        let targetCrash = 1.00;
-        let activeBet = null;
+        let crashAt = 1.00;
+        let currentBet = null; // { mode, amount, tonValue, nftObj, cashed }
 
-        function setBetMode(mode) {
-            betMode = mode;
-            document.getElementById('mode-ton').classList.toggle('active', mode === 'ton');
-            document.getElementById('mode-nft').classList.toggle('active', mode === 'nft');
-            document.getElementById('ton-input-box').classList.toggle('hidden', mode !== 'ton');
-            document.getElementById('nft-select-box').classList.toggle('hidden', mode !== 'nft');
+        function selectCrashMode(mode) {
+            crashMode = mode;
+            ['stars', 'ton', 'nft'].forEach(m => {
+                document.getElementById('chip-' + m).classList.toggle('selected', m === mode);
+                document.getElementById('box-' + m).classList.toggle('hidden', m !== mode);
+            });
         }
 
-        function drawGridBackground() {
+        function renderCrashGrid() {
             const c = document.getElementById('crash-canvas');
             const ctx = c.getContext('2d');
             ctx.clearRect(0, 0, c.width, c.height);
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.07)';
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.06)';
             ctx.lineWidth = 1;
-            for (let x = 0; x < c.width; x += 30) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
-            }
-            for (let y = 0; y < c.height; y += 30) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
-            }
+            for (let x = 0; x < c.width; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+            for (let y = 0; y < c.height; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
         }
 
-        function drawCrashCurve(x, y) {
-            drawGridBackground();
+        function renderCrashLine(x, y) {
+            renderCrashGrid();
             const c = document.getElementById('crash-canvas');
             const ctx = c.getContext('2d');
-            
-            // سایه زیر نمودار
             const grad = ctx.createLinearGradient(0, y, 0, c.height);
-            grad.addColorStop(0, 'rgba(250, 204, 21, 0.35)');
-            grad.addColorStop(1, 'rgba(250, 204, 21, 0.0)');
+            grad.addColorStop(0, 'rgba(250, 204, 21, 0.32)');
+            grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.moveTo(25, 205);
-            ctx.quadraticCurveTo(x * 0.55, 205, x, y);
-            ctx.lineTo(x, 205);
+            ctx.moveTo(25, 195);
+            ctx.quadraticCurveTo(x * 0.55, 195, x, y);
+            ctx.lineTo(x, 195);
             ctx.closePath();
             ctx.fill();
 
-            // خط اصلی طلایی
             ctx.strokeStyle = '#facc15';
             ctx.lineWidth = 4;
-            ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = 12;
             ctx.beginPath();
-            ctx.moveTo(25, 205);
-            ctx.quadraticCurveTo(x * 0.55, 205, x, y);
+            ctx.moveTo(25, 195);
+            ctx.quadraticCurveTo(x * 0.55, 195, x, y);
             ctx.stroke();
-            ctx.shadowBlur = 0;
         }
 
-        function startCrashLoop() {
+        function initCrashRound() {
             gameState = 'WAITING';
-            countdown = 10;
+            timerSec = 10;
             currentMult = 1.00;
-            const multEl = document.getElementById('crash-multiplier');
-            const statusEl = document.getElementById('crash-status');
-            const btn = document.getElementById('crash-action-btn');
-            const rocket = document.getElementById('rocket-obj');
+            const multEl = document.getElementById('crash-mult-text');
+            const badgeEl = document.getElementById('crash-timer-badge');
+            const btn = document.getElementById('crash-btn');
+            const rocket = document.getElementById('nft-rocket-el');
 
             multEl.className = '';
             multEl.innerText = '1.00x';
             rocket.style.transform = 'translate(0px, 0px) rotate(0deg)';
-            drawGridBackground();
+            renderCrashGrid();
 
-            if (!activeBet) {
+            if (!currentBet) {
                 btn.disabled = false;
-                btn.className = 'btn-primary';
+                btn.className = 'btn-gold-main';
                 btn.innerText = 'ثبت شرط (10 ثانیه فرصت)';
             }
 
-            const waitTimer = setInterval(() => {
-                countdown--;
-                statusEl.innerText = `⏳ فرصت ثبت شرط: ${countdown} ثانیه`;
-                if (countdown <= 0) {
-                    clearInterval(waitTimer);
-                    launchRocket();
+            const countInt = setInterval(() => {
+                timerSec--;
+                badgeEl.innerText = `⏳ فرصت شرط‌بندی: ${timerSec} ثانیه`;
+                if (timerSec <= 0) {
+                    clearInterval(countInt);
+                    startRocketFlight();
                 }
             }, 1000);
         }
 
-        function launchRocket() {
+        function startRocketFlight() {
             gameState = 'FLYING';
-            const statusEl = document.getElementById('crash-status');
-            const multEl = document.getElementById('crash-multiplier');
-            const btn = document.getElementById('crash-action-btn');
-            const rocket = document.getElementById('rocket-obj');
+            const badgeEl = document.getElementById('crash-timer-badge');
+            const multEl = document.getElementById('crash-mult-text');
+            const btn = document.getElementById('crash-btn');
+            const rocket = document.getElementById('nft-rocket-el');
 
-            statusEl.innerText = '🚀 موشک NFT در حال پرواز...';
-            multEl.classList.add('text-gold');
+            badgeEl.innerText = '🚀 موشک NFT در حال پرواز...';
+            multEl.classList.add('flying-color');
 
+            // 10% احتمال انفجار آنی به نفع سیستم
             if (Math.random() < 0.10) {
-                targetCrash = 1.00;
+                crashAt = 1.00;
             } else {
                 const r = Math.random();
-                targetCrash = Math.min(50, Math.max(1.05, +(0.95 / (1 - r)).toFixed(2)));
+                crashAt = Math.min(40, Math.max(1.05, +(0.95 / (1 - r)).toFixed(2)));
             }
 
-            if (activeBet && !activeBet.cashedOut) {
+            if (currentBet && !currentBet.cashed) {
                 btn.disabled = false;
-                btn.className = 'btn-primary btn-cashout';
+                btn.className = 'btn-gold-main btn-green-win';
             } else {
                 btn.disabled = true;
                 btn.innerText = 'در حال پرواز (منتظر دست بعد)';
             }
 
-            let step = 0;
-            const flyInterval = setInterval(() => {
-                step++;
-                current
+            let tick = 0;
+            const flightInt = setInterval(() => {
+                tick++;
+                currentMult += 0.02 + (currentMult * 0.015);
+                multEl.innerText = currentMult.toFixed(2) + 'x';
+
+                if (currentBet && !currentBet.cashed) {
+                    const winVal = (currentBet.amount * currentMult).toFixed(currentBet.mode === 'stars' ? 0 : 2);
+                    const unit = currentBet.mode === 'stars' ? '⭐️' : 'TON';
+                    btn.innerText = `💰 برداشت جایزه (${winVal} ${unit})`;
+                }
+
+                const x = Math.min(265, tick * 3.1);
+                const y = Math.min(140, Math.pow(tick, 1.25) * 0.85);
+                rocket.style.transform = `translate(${x}px, -${y}px) rotate(-18deg)`;
+                renderCrashLine(x + 35, 190 - y);
+
+                if (currentMult >= crashAt) {
+                    clearInterval(flightInt);
+                    endRocketCrash();
+                }
+            }, 90);
+        }
+
+        function endRocketCrash() {
+            gameState = 'CRASHED';
+            const badgeEl = document.getElementById('crash-timer-badge');
+            const multEl = document.getElementById('crash-mult-text');
+            const btn = document.getElementById('crash-btn');
+
+            badgeEl.innerText = '💥 موشک منفجر شد!';
+            multEl.innerText = crashAt.toFixed(2) + 'x';
+            multEl.className = 'crashed-color';
+
+            if (currentBet && !currentBet.cashed) {
+                notify('💥 موشک منفجر شد و شرط سوخت!');
+            }
+            currentBet = null;
+            btn.disabled = true;
+            btn.className = 'btn-gold-main';
+            btn.innerText = 'آماده‌سازی دست جدید...';
+
+            setTimeout(initCrashRound, 3000);
+        }
+
+        function handleCrashClick() {
+            const btn = document.getElementById('crash-btn');
+
+            if (gameState === 'WAITING' && !currentBet) {
+                if (crashMode === 'stars') {
+                    const st = parseInt(document.getElementById('input-crash-stars').value);
+                    if (!st || st < 50) return notify('حداقل مبلغ شرط در بازی انفجار ۵۰ استارز ⭐️ است!');
+                    if (st > starsBalance) return notify('موجودی استارز کافی نیست!');
+                    starsBalance -= st;
+                    // هر 50 استارز معادل 1 TON در محاسبه جایزه NFT
+                    currentBet = { mode: 'stars', amount: st, tonValue: st / 50, cashed: false };
+                } else if (crashMode === 'ton') {
+                    const val = parseFloat(document.getElementById('input-crash-ton').value);
+                    if (!val || val <= 0 || val > tonBalance) return notify('موجودی TON کافی نیست!');
+                    tonBalance -= val;
+                    currentBet = { mode: 'ton', amount: val, tonValue: val, cashed: false };
+                } else {
+                    const nftId = parseInt(document.getElementById('select-crash-nft').value);
+                    const idx = userNFTs.findIndex(x => x.id === nftId);
+                    if (idx === -1) return notify('ابتدا یک NFT از انبار انتخاب کنید!');
+                    const item = userNFTs[idx];
+                    userNFTs.splice(idx, 1);
+                    currentBet = { mode: 'nft', amount: item.value, tonValue: item.value, nftObj: item, cashed: false };
+                }
+                updateAllUI();
+                btn.disabled = true;
+                btn.innerText = '✅ شرط ثبت شد! منتظر پرتاب...';
+            } else if (gameState === 'FLYING' && currentBet && !currentBet.cashed) {
+                currentBet.cashed = true;
+                const wonTonEquivalent = +(currentBet.tonValue * currentMult).toFixed(2);
+                btn.disabled = true;
+                btn.className = 'btn-gold-main';
+
+                if (wonTonEquivalent >= 6.0) {
+                    const prizeNFT = {
+                        id: Date.now(),
+                        name: `تاج سلطنتی (${wonTonEquivalent} TON)`,
+                        icon: "👑",
+                        value: wonTonEquivalent
+                    };
+                    userNFTs.push(prizeNFT);
+                    updateAllUI();
+                    btn.innerText = `👑 برنده NFT شدید!`;
+                    notify(`🔥 تبریک! چون معادل ${wonTonEquivalent} TON بردید، یک NFT اختصاصی به انبار شما اضافه شد!`);
+                } else if (currentBet.mode === 'stars') {
+                    const wonStars = Math.floor(currentBet.amount * currentMult);
+                    starsBalance += wonStars;
+                    updateAllUI();
+                    btn.innerText = `🎉 برداشت شد: ${wonStars} ⭐️`;
+                    notify(`🎉 تبریک! ${wonStars} استارز ⭐️ به موجودی شما اضافه شد.`);
+                } else {
+                    tonBalance += wonTonEquivalent;
+                    updateAllUI();
+                    btn.innerText = `🎉 برداشت شد: ${wonTonEquivalent} TON`;
+                    notify(`🎉 تبریک! ${wonTonEquivalent} TON به موجودی شما اضافه شد.`);
+                }
+            }
+        }
+
+        // ==========================================
+        // گردونه 15 خانه سفارشی (تدی، گل رز، مشعل، اسنوپ داگز، 20 استارز و 10 پوچ)
+        // ==========================================
+        const wheelItems = [
+            { label: "پوچ ❌", color: "#121217", text: "#64748b", type: "empty" },
+            { label: "🧸 گیفت تدی", color: "#facc15", text: "#000000", type: "nft", item: { name: "گیفت تدی تلگرام", icon: "🧸", value: 1.5 } },
+            { label: "پوچ ❌", color: "#09090c", text: "#64748b", type: "empty" },
+            { label: "پوچ ❌", color: "#121217", text: "#64748b", type: "empty" },
+            { label: "🌹 گیفت رز", color: "#eab308", text: "#000000", type: "nft", item: { name: "گیفت گل رز تلگرام", icon: "🌹", value: 2.0 } },
+            { label: "پوچ ❌", color: "#09090c", text: "#64748b", type: "empty" },
+            { label: "پوچ ❌", color: "#121217", text: "#64748b", type: "empty" },
+            { label: "🔥 مشعل NFT", color: "#fde047", text: "#000000", type: "nft", item: { name: "ان اف تی مشعل (Torch)", icon: "🔥", value: 4.5 } },
+            { label: "پوچ ❌", color: "#09090c", text: "#64748b", type: "empty" },
+            { label: "پوچ ❌", color: "#121217", text: "#64748b", type: "empty" },
+            { label: "🐶 اسنوپ داگز", color: "#f59e0b", text: "#000000", type: "nft", item: { name: "ان اف تی اسنوپ داگز", icon: "🐶", value: 7.0 } },
+            { label: "پوچ ❌", color: "#09090c", text: "#64748b", type: "empty" },
+            { label: "پوچ ❌", color: "#121217", text: "#64748b", type: "empty" },
+            { label: "⭐️ 20 استارز", color: "#fef08a", text: "#000000", type: "stars", stars: 20 },
+            { label: "پوچ ❌", color: "#09090c", text: "#64748b", type: "empty" }
+        ];
+
+        function buildWheelCanvas() {
+            const canvas = document.getElementById('wheel-canvas');
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = cx - 2;
+            const arc = (2 * Math.PI) / wheelItems.length;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            wheelItems.forEach((slice, i) => {
+                const angle = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = slice.color;
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, angle, angle + arc);
+                ctx.fill();
+                ctx.strokeStyle = "#29220e";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = slice.text;
+                ctx.font = "bold 11px Vazirmatn, sans-serif";
+                ctx.fillText(slice.label, radius - 12, 4);
+                ctx.restore();
+            });
+        }
+
+        let currentWheelDeg = 0;
+        function spinTheWheel() {
+            const betStars = parseInt(document.getElementById('input-wheel-stars').value);
+            if (!betStars || betStars < 15) return notify("حداقل مبلغ برای چرخاندن گردونه ۱۵ استارز ⭐️ است!");
+            if (betStars > starsBalance) return notify("موجودی استارز شما کافی نیست!");
+
+            starsBalance -= betStars;
+            updateAllUI();
+
+            const btn = document.getElementById('wheel-spin-btn');
+            btn.disabled = true;
+
+            // 85% شانس افتادن روی 10 خانه پوچ (ریسک کم برای شما)
+            const emptyIdx = [0, 2, 3, 5, 6, 8, 9, 11, 12, 14];
+            const prizeIdx = [1, 4, 7, 10, 13];
+            const chosen = (Math.random() < 0.85)
+                ? emptyIdx[Math.floor(Math.random() * emptyIdx.length)]
+                : prizeIdx[Math.floor(Math.random() * prizeIdx.length)];
+
+            const sliceDeg = 360 / wheelItems.length; // 24 درجه
+            const stopDeg = 270 - (chosen * sliceDeg + sliceDeg / 2);
+            currentWheelDeg += (360 * 7) + ((stopDeg - (currentWheelDeg % 360) + 360) % 360);
+
+            document.getElementById('wheel-canvas').style.transform = `rotate(${currentWheelDeg}deg)`;
+
+            setTimeout(() => {
+                const winItem = wheelItems[chosen];
+                if (winItem.type === 'nft') {
+                    const newGift = { id: Date.now(), ...winItem.item };
+                    userNFTs.push(newGift);
+                    updateAllUI();
+                    notify(`🎉 فوق‌العاده! شما برنده ${newGift.icon} ${newGift.name} شدید! به انبار NFT اضافه شد.`);
+                } else if (winItem.type === 'stars') {
+                    starsBalance += winItem.stars;
+                    updateAllUI();
+                    notify(`⭐️ تبریک! برنده ${winItem.stars} استارز شدید!`);
+                } else {
+                    notify("😅 پوچ شد! دوباره شانس خودت رو امتحان کن.");
+                }
+                btn.disabled = false;
+            }, 4900);
+        }
+
+        // ==========================================
+        // دکمه‌های شارژ حساب
+        // ==========================================
+        async function depositTON() {
+            if (!tonConnectUI) return notify("کیف پول TON فقط داخل تلگرام متصل می‌شود.");
+            if (!tonConnectUI.connected) return tonConnectUI.openModal();
+            try {
+                await tonConnectUI.sendTransaction({
+                    validUntil: Math.floor(Date.now() / 1000) + 60,
+                    messages: [{
+                        address: "UQB8KbuFTEvPrcxiBP_G4qkNHNguS4i-qdKCE0WH1MWjQIP5",
+                        amount: "1000000000"
+                    }]
+                });
+                tonBalance += 1.0;
+                updateAllUI();
+                notify("✅ 1 TON با موفقیت واریز شد!");
+            } catch (e) {
+                notify("تراکنش لغو شد.");
+            }
+        }
+
+        function depositStars() {
+            if (tg && tg.sendData) {
+                try {
+                    tg.sendData(JSON.stringify({ action: "buy_stars", amount: 50 }));
+                    tg.close();
+                    return;
+                } catch (e) {}
+            }
+            // حالت شبیه‌ساز در مرورگر
+            starsBalance += 50;
+            updateAllUI();
+            notify("⭐️ 50 استارز تستی اضافه شد (در تلگرام فاکتور استارز باز می‌شود).");
+        }
+
+        function depositGift() {
+            notify("🎁 برای شارژ با گیفت تلگرام، گیفت خود را به اکانت پشتیبانی بفرستید تا معادل آن در انبار شما شارژ شود.");
+        }
+
+        // شروع اولیه برنامه
+        buildWheelCanvas();
+        updateAllUI();
+        initCrashRound();
+    </script>
+</body>
+</html>
